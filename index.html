@@ -353,8 +353,11 @@
                             <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shadow-inner text-2xl group-hover:scale-110 transition-transform">
                                 ${sim.icon || '⚛️'}
                             </div>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center space-x-1">
                                 ${badge}
+                                <button onclick="copyDirectLink('${currentGrade}', '${simId}')" title="Скопіювати пряме посилання для учнів" class="w-8 h-8 rounded-lg text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors flex items-center justify-center">
+                                    <i class="fa-solid fa-link text-xs"></i>
+                                </button>
                                 <button onclick="deleteSimulation('${simId}')" title="Видалити" class="w-8 h-8 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors flex items-center justify-center">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
@@ -371,6 +374,18 @@
                 `;
                 grid.appendChild(card);
             });
+        }
+
+        // Функція копіювання прямого посилання
+        function copyDirectLink(grade, simId) {
+            const url = window.location.origin + window.location.pathname + `?grade=${grade}&sim=${simId}`;
+            const dummy = document.createElement('textarea');
+            document.body.appendChild(dummy);
+            dummy.value = url;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showAlertModal("Посилання скопійовано!", "Тепер ви можете надіслати це посилання учням. Вони одразу потраплять на цю симуляцію.");
         }
 
         function toggleSourceType(type) {
@@ -568,7 +583,31 @@
         }
 
         window.onload = function() {
-            renderSimulations();
+            // Перевіряємо URL на наявність параметрів прямого посилання (deeplink)
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetGrade = urlParams.get('grade');
+            const targetSimId = urlParams.get('sim');
+
+            if (targetGrade && simulations[targetGrade]) {
+                currentGrade = targetGrade;
+            }
+
+            switchGrade(currentGrade);
+
+            // Якщо задана конкретна симуляція, відкриваємо її автоматично
+            if (targetSimId) {
+                let targetSim = null;
+                for (let g in simulations) {
+                    let found = simulations[g].find(s => s.id === targetSimId);
+                    if (found) { targetSim = found; break; }
+                }
+                if (targetSim) {
+                    // Невелика затримка для повної ініціалізації DOM
+                    setTimeout(() => {
+                        openPlayer(targetSim.title, targetSim.id);
+                    }, 200);
+                }
+            }
         };
     </script>
 </body>
