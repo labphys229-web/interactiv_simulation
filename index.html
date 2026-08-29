@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="uk" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабінет фізики - 229 | Лабораторія симуляцій</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        physics: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-slate-900 text-slate-100 font-sans flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Шапка сайту -->
+    <header class="bg-slate-800/80 backdrop-blur-md border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-atom text-2xl text-white animate-spin" style="animation-duration: 12s;"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Кабінет фізики - 229</h1>
+                    <p class="text-xs text-slate-400">Створення та публікація власних симуляцій</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button onclick="openAddModal()" class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all transform hover:scale-105 active:scale-95">
+                    <i class="fa-solid fa-code mr-2"></i> Створити та опублікувати
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col">
+        
+        <!-- Меню класів (Вкладки) -->
+        <nav class="flex space-x-2 overflow-x-auto pb-4 mb-8 scrollbar-none border-b border-slate-800" id="classTabs">
+            <button onclick="switchGrade('7')" data-grade="7" class="grade-tab px-6 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-md shadow-indigo-600/30">7 клас</button>
+            <button onclick="switchGrade('8')" data-grade="8" class="grade-tab px-6 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">8 клас</button>
+            <button onclick="switchGrade('9')" data-grade="9" class="grade-tab px-6 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">9 клас</button>
+            <button onclick="switchGrade('10')" data-grade="10" class="grade-tab px-6 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">10 клас</button>
+            <button onclick="switchGrade('11')" data-grade="11" class="grade-tab px-6 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">11 клас</button>
+        </nav>
+
+        <!-- Заголовок активного розділу -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 id="currentGradeTitle" class="text-2xl font-bold tracking-tight text-white">Симуляції для 7 класу</h2>
+                <p class="text-sm text-slate-400 mt-1">Оберіть власну чи зовнішню симуляцію або творіть нові</p>
+            </div>
+            <div class="text-sm text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                Всього: <span id="simCount" class="font-bold text-indigo-400">0</span>
+            </div>
+        </div>
+
+        <!-- Сітка симуляцій -->
+        <div id="simulationsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-12">
+            <!-- Картки симуляцій -->
+        </div>
+
+        <!-- Пустий стан -->
+        <div id="emptyState" class="hidden flex-1 flex flex-col items-center justify-center text-center p-12 bg-slate-800/40 rounded-2xl border border-dashed border-slate-700 mb-12">
+            <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 text-2xl mb-4">
+                <i class="fa-solid fa-laptop-code"></i>
+            </div>
+            <h3 class="text-lg font-medium text-white mb-1">Поки що немає симуляцій</h3>
+            <p class="text-sm text-slate-400 max-w-sm mb-6">Створіть свій перший власний інтерактивний експеримент чи лабораторну роботу!</p>
+            <button onclick="openAddModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl transition-all">
+                Створити симуляцію
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Підвал -->
+    <footer class="bg-slate-800/50 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        Кабінет фізики - 229 &copy; 2026 | Платформа авторських симуляцій
+    </footer>
+
+    <!-- Модальне вікно створення та публікації симуляції -->
+    <div id="addModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300 overflow-y-auto py-6">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-2xl rounded-2xl p-6 shadow-2xl transform scale-95 transition-transform duration-300 my-auto" id="modalContent">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-700 mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center">
+                    <i class="fa-solid fa-hammer text-indigo-400 mr-2"></i> Створення та публікація симуляції
+                </h3>
+                <button onclick="closeAddModal()" class="text-slate-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="addSimForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Клас</label>
+                        <select id="simGrade" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+                            <option value="7">7 клас</option>
+                            <option value="8">8 клас</option>
+                            <option value="9">9 клас</option>
+                            <option value="10">10 клас</option>
+                            <option value="11">11 клас</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Емодзі або Іконка</label>
+                        <input type="text" id="simImage" placeholder="⚡ або 🧲" value="⚛️" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Назва власної симуляції</label>
+                    <input type="text" id="simTitle" required placeholder="Наприклад: Інтерактивний важіль Архімеда" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Короткий опис</label>
+                    <textarea id="simDesc" rows="2" placeholder="Опишіть, що вивчається у цій симуляції..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Тип джерела</label>
+                    <div class="flex space-x-4 mb-2">
+                        <label class="flex items-center text-sm cursor-pointer">
+                            <input type="radio" name="sourceType" value="code" checked onclick="toggleSourceType('code')" class="mr-2 accent-indigo-500"> Власний HTML/JS код (Зробити симуляцію тут)
+                        </label>
+                        <label class="flex items-center text-sm cursor-pointer">
+                            <input type="radio" name="sourceType" value="url" onclick="toggleSourceType('url')" class="mr-2 accent-indigo-500"> Зовнішнє посилання / PhET / Embed
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Блок для власного коду HTML/JS -->
+                <div id="codeSourceBox" class="space-y-1">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">HTML / CSS / JavaScript код симуляції</label>
+                        <button type="button" onclick="loadDefaultTemplate()" class="text-xs text-indigo-400 hover:underline">Вставити шаблон маятника/руху</button>
+                    </div>
+                    <textarea id="simCode" rows="6" placeholder="<!DOCTYPE html><html>...</html> або просто canvas скрипт" class="w-full bg-slate-950 font-mono text-xs border border-slate-700 rounded-xl p-3 text-emerald-400 focus:outline-none focus:border-indigo-500 transition-colors"></textarea>
+                    <p class="text-[11px] text-slate-500">Ви можете написати повністю робочу сторінку або інтерактивне полотно на JavaScript.</p>
+                </div>
+
+                <!-- Блок для URL -->
+                <div id="urlSourceBox" class="space-y-1 hidden">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Посилання на вебресурс (URL)</label>
+                    <input type="url" id="simUrl" placeholder="https://phet.colorado.edu/sims/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium rounded-xl transition-all">Скасувати</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-indigo-600/30 transition-all">Опублікувати на сайті</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальне вікно для запуску / перегляду симуляції -->
+    <div id="playerModal" class="fixed inset-0 z-50 flex flex-col bg-slate-950/95 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+            <h3 id="playerTitle" class="text-lg font-bold text-white flex items-center">
+                <i class="fa-solid fa-atom text-indigo-400 mr-2"></i> Назва симуляції
+            </h3>
+            <div class="flex items-center space-x-4">
+                <button onclick="closePlayer()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex-1 relative w-full h-full bg-black flex items-center justify-center p-2 sm:p-4">
+            <iframe id="playerIframe" class="w-full h-full rounded-xl border border-slate-800 bg-slate-900" sandbox="allow-scripts allow-same-origin allow-modals" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <!-- Кастомне модальне вікно для підтвердження (без alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl p-6 shadow-2xl transform scale-95 transition-transform duration-300" id="confirmModalContent">
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white" id="confirmTitle">Підтвердження</h3>
+                    <p class="text-xs text-slate-400" id="confirmDesc">Ви дійсно хочете виконати цю дію?</p>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 pt-4 border-t border-slate-700">
+                <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium rounded-xl transition-all">Скасувати</button>
+                <button type="button" id="confirmYesBtn" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-rose-600/30 transition-all">Видалити</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Базові демонстраційні симуляції з можливістю створення власних
+        let simulations = JSON.parse(localStorage.getItem('physics_custom_sims_v3')) || {
+            '7': [
+                { 
+                    id: '1', 
+                    title: "Вимірювання об'єму тіл", 
+                    desc: "Визначення об'єму за допомогою мензурки.", 
+                    url: 'https://phet.colorado.edu/sims/html/density-and-buoyancy/latest/density-and-buoyancy_uk.html', 
+                    type: 'url',
+                    icon: '🧪' 
+                },
+                {
+                    id: 'custom_1',
+                    title: 'Демонстрація рівномірного руху',
+                    desc: 'Авторська симуляція руху тіла з постійною швидкістю на Canvas.',
+                    type: 'code',
+                    code: '<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\\/script></head><body class="bg-slate-900 text-white flex flex-col items-center justify-center h-screen m-0"><h2 class="text-lg font-bold mb-4">Рівномірний рух візка</h2><canvas id="simCanvas" width="600" height="250" class="bg-slate-800 rounded-xl border border-slate-700 shadow-xl"></canvas><div class="mt-4 space-x-4"><button onclick="start()" class="px-4 py-2 bg-indigo-600 rounded-xl font-semibold">Старт</button><button onclick="reset()" class="px-4 py-2 bg-slate-700 rounded-xl font-semibold">Скинути</button></div><script>const canvas=document.getElementById(\'simCanvas\');const ctx=canvas.getContext(\'2d\');let x=20;let anim=null;function draw(){ctx.clearRect(0,0,600,250);ctx.fillStyle=\'#6366f1\';ctx.fillRect(x,120,60,30);ctx.fillStyle=\'#94a3b8\';ctx.beginPath();ctx.arc(x+15,160,10,0,Math.PI*2);ctx.arc(x+45,160,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle=\'#334155\';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,170);ctx.lineTo(600,170);ctx.stroke();}function loop(){x+=2;if(x>520)x=520;draw();anim=requestAnimationFrame(loop);}function start(){if(!anim)loop();}function reset(){cancelAnimationFrame(anim);anim=null;x=20;draw();}draw();<\\/script></body></html>',
+                    icon: '🚗'
+                }
+            ],
+            '8': [
+                { id: '3', title: 'Електричне коло (Постійний струм)', desc: 'Складання електричних кіл та вимірювання струму.', url: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_uk.html', type: 'url', icon: '⚡' }
+            ],
+            '9': [],
+            '10': [],
+            '11': []
+        };
+
+        let currentGrade = '7';
+
+        function saveToStorage() {
+            localStorage.setItem('physics_custom_sims_v3', JSON.stringify(simulations));
+        }
+
+        function switchGrade(grade) {
+            currentGrade = grade;
+            document.querySelectorAll('.grade-tab').forEach(btn => {
+                if(btn.dataset.grade === grade) {
+                    btn.className = "grade-tab px-6 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-md shadow-indigo-600/30";
+                } else {
+                    btn.className = "grade-tab px-6 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white";
+                }
+            });
+            document.getElementById('currentGradeTitle').innerText = 'Симуляції для ' + grade + ' класу';
+            renderSimulations();
+        }
+
+        function renderSimulations() {
+            const grid = document.getElementById('simulationsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countSpan = document.getElementById('simCount');
+            
+            const list = simulations[currentGrade] || [];
+            countSpan.innerText = list.length;
+            grid.innerHTML = '';
+
+            if (list.length === 0) {
+                emptyState.classList.remove('hidden');
+                grid.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            list.forEach(sim => {
+                const card = document.createElement('div');
+                card.className = "group bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 transition-all flex flex-col justify-between";
+                
+                const badge = sim.type === 'code' ? 
+                    '<span class="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">Власна</span>' : 
+                    '<span class="bg-blue-500/10 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-500/20">Зовнішня</span>';
+
+                const safeTitle = (sim.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const simId = sim.id;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shadow-inner text-2xl group-hover:scale-110 transition-transform">
+                                ${sim.icon || '⚛️'}
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                ${badge}
+                                <button onclick="deleteSimulation('${simId}')" title="Видалити" class="w-8 h-8 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors flex items-center justify-center">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-base font-bold text-white group-hover:text-indigo-400 transition-colors mb-1.5">${escapeHtml(sim.title)}</h3>
+                        <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-4">${escapeHtml(sim.desc || 'Немає опису')}</p>
+                    </div>
+                    <div>
+                        <button onclick="openPlayer('${safeTitle}', '${simId}')" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-semibold rounded-xl border border-slate-700 hover:border-indigo-600 transition-all flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-play mr-2 text-[10px]"></i> Запустити симуляцію
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleSourceType(type) {
+            if (type === 'code') {
+                document.getElementById('codeSourceBox').classList.remove('hidden');
+                document.getElementById('urlSourceBox').classList.add('hidden');
+            } else {
+                document.getElementById('codeSourceBox').classList.add('hidden');
+                document.getElementById('urlSourceBox').classList.remove('hidden');
+            }
+        }
+
+        function loadDefaultTemplate() {
+            document.getElementById('simCode').value = '<!DOCTYPE html>\n' +
+'<html class="h-full"><head><script src="https://cdn.tailwindcss.com"><\\/script></head>\n' +
+'<body class="bg-slate-900 text-white h-full flex flex-col items-center justify-center p-4">\n' +
+'  <h2 class="text-xl font-bold mb-2">Моя лабораторна робота</h2>\n' +
+'  <p class="text-xs text-slate-400 mb-4">Інтерактивна панель дослідження</p>\n' +
+'  <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 text-center shadow-xl">\n' +
+'    <div id="counter" class="text-4xl font-extrabold text-indigo-400 mb-4">0</div>\n' +
+'    <button onclick="increment()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold shadow-lg">Виміряти імпульс</button>\n' +
+'  </div>\n' +
+'<script>\n' +
+'  let count = 0;\n' +
+'  function increment() {\n' +
+'    count += Math.floor(Math.random() * 10) + 1;\n' +
+'    document.getElementById(\'counter\').innerText = count + \' Дж\';\n' +
+'  }\n' +
+'<\\/script>\n' +
+'</body></html>';
+        }
+
+        function openAddModal() {
+            document.getElementById('simGrade').value = currentGrade;
+            const modal = document.getElementById('addModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('modalContent').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('addModal');
+            modal.classList.add('opacity-0');
+            document.getElementById('modalContent').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.getElementById('addSimForm').reset();
+                toggleSourceType('code');
+            }, 300);
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const grade = document.getElementById('simGrade').value;
+            const title = document.getElementById('simTitle').value.trim();
+            const desc = document.getElementById('simDesc').value.trim();
+            const icon = document.getElementById('simImage').value.trim() || '⚛️';
+            const sourceType = document.querySelector('input[name="sourceType"]:checked').value;
+
+            if (!simulations[grade]) {
+                simulations[grade] = [];
+            }
+
+            const newSim = {
+                id: 'sim_' + Date.now(),
+                title,
+                desc,
+                icon,
+                type: sourceType
+            };
+
+            if (sourceType === 'code') {
+                newSim.code = document.getElementById('simCode').value.trim() || '<body class="bg-slate-900 text-white p-6"><h3>Пуста симуляція</h3></body>';
+            } else {
+                newSim.url = document.getElementById('simUrl').value.trim();
+            }
+
+            simulations[grade].push(newSim);
+            saveToStorage();
+            closeAddModal();
+
+            if (currentGrade !== grade) {
+                switchGrade(grade);
+            } else {
+                renderSimulations();
+            }
+        }
+
+        function deleteSimulation(id) {
+            showConfirmModal(
+                'Видалення симуляції',
+                'Ви впевнені, що хочете видалити цю симуляцію з кабінету?',
+                () => {
+                    simulations[currentGrade] = simulations[currentGrade].filter(s => s.id !== id);
+                    saveToStorage();
+                    renderSimulations();
+                }
+            );
+        }
+
+        let confirmCallback = null;
+
+        function showConfirmModal(title, desc, onYes) {
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmDesc').innerText = desc;
+            confirmCallback = onYes;
+
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('confirmModalContent').classList.remove('scale-95');
+            }, 10);
+
+            document.getElementById('confirmYesBtn').onclick = function() {
+                if (confirmCallback) confirmCallback();
+                closeConfirmModal(true);
+            };
+        }
+
+        function closeConfirmModal(executed) {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('opacity-0');
+            document.getElementById('confirmModalContent').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                confirmCallback = null;
+            }, 300);
+        }
+
+        function openPlayer(title, id) {
+            document.getElementById('playerTitle').innerHTML = '<i class="fa-solid fa-atom text-indigo-400 mr-2"></i> ' + title;
+            
+            let sim = null;
+            for (let g in simulations) {
+                let found = simulations[g].find(s => s.id === id);
+                if (found) { sim = found; break; }
+            }
+
+            const iframe = document.getElementById('playerIframe');
+            
+            if (sim) {
+                if (sim.type === 'code') {
+                    iframe.srcdoc = sim.code;
+                } else {
+                    iframe.src = sim.url;
+                }
+            }
+
+            const player = document.getElementById('playerModal');
+            player.classList.remove('hidden');
+            setTimeout(() => {
+                player.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closePlayer() {
+            const player = document.getElementById('playerModal');
+            player.classList.add('opacity-0');
+            setTimeout(() => {
+                player.classList.add('hidden');
+                const iframe = document.getElementById('playerIframe');
+                iframe.src = '';
+                iframe.srcdoc = '';
+            }, 300);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        window.onload = function() {
+            renderSimulations();
+        };
+    </script>
+</body>
+</html>
